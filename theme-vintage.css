@@ -1,0 +1,194 @@
+/* Sheet Player - vintage look: an antique music box with the brass call buttons of an old manual elevator.
+   Walnut cabinet, brass plates, ivory buttons that light up like elevator lamps, a felt letter board for the songs,
+   velvet lining under the sheet. Fonts: EB Garamond (text) and Cinzel (engraved glyphs on brass), both SIL OFL.
+   Layout is in style.css. This file only gives the look. */
+@font-face { font-family:"EB Garamond"; src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"EB Garamond"; src:url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2"); font-weight:500; font-display:swap; }
+@font-face { font-family:"EB Garamond"; src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); font-weight:600 700; font-display:swap; }
+@font-face { font-family:"EB Garamond"; src:url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2"); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:"Cinzel"; src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2"); font-weight:600; font-display:swap; }
+@font-face { font-family:"Cinzel"; src:url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); font-weight:700 900; font-display:swap; }
+
+:root {
+  --walnut:#2b1b12; --walnut-2:#3d2619; --walnut-3:#4e3020; --lacquer:#5a2a1b;
+  --brass:#c8a04e; --brass-hi:#f1d995; --brass-lo:#6f5121; --brass-text:#d9bd78;
+  --ivory:#ece3cb; --ivory-dim:#cbbd9c; --ink:#2a1d12; --felt:#171413; --paper:#efe4c8;
+  --lamp:#ffb84d; --lamp-hi:#ffe3a6; --oxblood:#8a2a1f; --text:#efe5cc; --dim:#b8a888;
+  --cS:#b0302a; --cA:#c98a1e; --cT:#2c7d62; --cB:#2c5e9e;
+  --serif:"EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --engrave:"Cinzel", "Trajan Pro", "EB Garamond", Georgia, serif;
+  /* wood grain: fine dark lines on a warm walnut, lighter where the light falls */
+  --wood: radial-gradient(ellipse at 25% -10%, rgba(255,205,150,.10), transparent 55%),
+          repeating-linear-gradient(93deg, rgba(0,0,0,0) 0 6px, rgba(0,0,0,.11) 6px 8px, rgba(255,220,180,.025) 8px 15px),
+          linear-gradient(180deg, #3a2417, #24150e);
+  --brass-plate: linear-gradient(180deg, #f3dc98 0%, #d6b25c 38%, #c39942 60%, #a37b31 100%);
+  /* a round elevator button: ivory face, dark groove, brass ring */
+  --ivory-btn: radial-gradient(circle at 50% 38%, #fffaf0 0, #ede2c6 46%, #d2bf94 58%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%);
+  --lit-btn: radial-gradient(circle at 50% 38%, #fff6d6 0, #ffd27a 40%, #f0a33a 57%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%);
+}
+html, body { background:var(--walnut); color:var(--text); font:17px/1.45 var(--serif); }
+body { background:var(--wood); font-variant-numeric:lining-nums; }
+button { color:var(--text); background:linear-gradient(180deg, #4b2d1d, #36200f); border:1px solid #8a6a32; border-radius:8px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--lamp); outline-offset:2px; }
+button.primary { background:var(--brass-plate); color:var(--ink); border-color:var(--brass-lo); font-weight:600; box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 3px rgba(0,0,0,.4); }
+button.danger { color:#ffb3a8; }
+.hint { color:var(--dim); }
+.err { color:#ffb3a8; }
+
+/* ---- top bar: dark walnut with a brass rail ---- */
+.bar { background:linear-gradient(180deg, #24150d, #1b100a); border-bottom:3px solid transparent; border-image:linear-gradient(90deg, #6f5121, #e8c977 30%, #c39942 70%, #6f5121) 1; }
+.bar h1 { font-size:20px; font-weight:600; color:var(--ivory); }
+button.icon { background:transparent; border-color:transparent; font-size:22px; color:var(--brass-text); }
+#btn-view { font-size:16px; background:transparent; border:1px solid #8a6a32; color:var(--brass-text); }
+
+/* ---- library: the brass nameplate and the big call button ---- */
+.lib-bar { justify-content:center; }
+.plate { justify-content:center; }
+.plate span { position:relative; font-family:var(--engrave); font-weight:700; font-size:19px; letter-spacing:.09em; color:#3b2a12; padding:6px 30px 5px; border-radius:5px;
+  background:var(--brass-plate); text-shadow:0 1px 0 rgba(255,240,200,.65); box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.25), 0 2px 5px rgba(0,0,0,.55); }
+.plate span::before, .plate span::after { content:""; position:absolute; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #fff1c4, #9c7630 70%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); }
+.plate span::before { left:10px; } .plate span::after { right:10px; }
+
+.callbtn { width:132px; height:132px;
+  background:radial-gradient(circle at 50% 30%, #f8e3a6, #d2a850 45%, #9b7430 75%, #5f4419 100%);
+  box-shadow:0 8px 18px rgba(0,0,0,.6), inset 0 2px 2px rgba(255,255,255,.55), inset 0 -5px 8px rgba(0,0,0,.35); }
+.callbtn .face { width:94px; height:94px; color:#6b4b1c; transition:background .15s, box-shadow .15s;
+  background:radial-gradient(circle at 45% 35%, #fffcf2, #ede2c6 60%, #d6c49a); box-shadow:inset 0 3px 7px rgba(0,0,0,.28), 0 0 0 3px #7d5a24, 0 0 0 5px rgba(255,226,160,.55); }
+.callbtn:active .face { background:radial-gradient(circle at 45% 35%, #fff7d8, #ffd27a 55%, #f0a33a); color:#6a3a08; box-shadow:inset 0 4px 9px rgba(120,60,0,.35), 0 0 0 3px #7d5a24, 0 0 22px 6px rgba(255,184,77,.55); }
+.call-label { font-size:23px; font-weight:500; color:var(--ivory); margin-top:6px; }
+
+/* ---- the songs: a felt letter board in an oak frame ---- */
+.board { margin:10px 8px 4px; padding:12px 14px 8px; border-radius:4px; background-color:var(--felt);
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 7px), radial-gradient(ellipse at 50% 0, rgba(255,255,255,.05), transparent 70%);
+  box-shadow:0 0 0 9px #6b4527, 0 0 0 10px #2a180e, 0 0 0 11px #8a6436, 0 10px 22px 6px rgba(0,0,0,.55), inset 0 0 22px rgba(0,0,0,.85); }
+.board-head { margin:0 0 6px; text-align:center; font-family:var(--engrave); font-weight:600; font-size:15px; letter-spacing:.14em; color:#e9e3d2; }
+.song { border-bottom:1px solid rgba(233,226,207,.09); }
+.song:last-child { border-bottom:none; }
+.song-open { color:#f1ede3; }
+.song-open b { font-weight:600; font-size:19px; letter-spacing:.02em; text-shadow:0 1px 0 rgba(0,0,0,.7); }
+.song-open span { font-size:14.5px; color:#a9a293; }
+.song-open.busy span { color:var(--lamp); }
+.song-open.busy span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:var(--lamp); box-shadow:0 0 8px var(--lamp); vertical-align:1px; animation:blink 1.2s ease-in-out infinite; }
+.song-del { font-size:15px; color:#3b2a12;
+  background:radial-gradient(circle at 40% 35%, #f6e1a0, #c49a44 60%, #7a5823); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.6); }
+.board-empty { margin:6px 0 10px; color:#cfc8b8; font-style:italic; text-align:center; }
+
+/* brass plaque buttons with two screws */
+.plaque { position:relative; padding:10px 26px; color:#3b2a12; font-size:17px; font-weight:500; border:1px solid var(--brass-lo); border-radius:5px; background:var(--brass-plate);
+  text-shadow:0 1px 0 rgba(255,240,200,.6); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.22), 0 3px 5px rgba(0,0,0,.5); }
+.plaque::before, .plaque::after { content:""; position:absolute; top:50%; width:5px; height:5px; margin-top:-2.5px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff1c4, #8c6a2a 75%); }
+.plaque::before { left:8px; } .plaque::after { right:8px; }
+.plaque:active { box-shadow:inset 0 2px 5px rgba(0,0,0,.35); }
+
+/* ---- reading: the elevator floor dial ---- */
+#dial { filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.dial-num { font-family:var(--engrave); font-weight:700; font-size:17px; fill:#3a2a1a; }
+.dial-text { margin:10px 0 2px; font-size:24px; font-weight:500; color:var(--ivory); }
+.floor { font-family:var(--engrave); font-weight:700; font-size:17px; color:#d8c49a; text-shadow:0 1px 1px rgba(0,0,0,.8);
+  background:radial-gradient(circle at 50% 38%, #6a5440 0, #3b2a1d 58%, #7d5a24 62%, #e2c27a 70%, #8d6a2c 100%); }
+.floor[data-state="now"] { color:#5a2f05; text-shadow:none; background:var(--lit-btn); box-shadow:0 0 14px rgba(255,184,77,.55); animation:blink 1.2s ease-in-out infinite; }
+.floor[data-state="done"] { color:#5a2f05; text-shadow:none; background:var(--lit-btn); box-shadow:0 0 10px rgba(255,184,77,.45); }
+.floor[data-state="fail"] { color:#fde3dc; background:radial-gradient(circle at 50% 38%, #e07a6c 0, #9a2a1f 58%, #7d5a24 62%, #e2c27a 70%, #8d6a2c 100%); }
+
+/* ---- player: the sheet lies on the velvet lining of the box ---- */
+.sheet { background:radial-gradient(ellipse at 50% 0, #5a2421, #3a1513 60%, #260d0c); box-shadow:inset 0 8px 14px rgba(0,0,0,.55); }
+.page { box-shadow:0 4px 14px rgba(0,0,0,.6); }
+.mk-now { background:rgba(255,184,77,.22); border:2px solid rgba(214,140,30,.95); }
+.mk-start { border:2px dashed rgba(138,42,31,.95); }
+.mk-start::before { color:var(--oxblood); }
+.warnbox { border:2px dotted rgba(214,120,30,.9); background:rgba(255,155,61,.08); }
+.mk-lyr { background:rgba(179,47,30,.18); border:2px solid rgba(179,47,30,.95); }
+.engine-status { background:#1b100a; color:var(--dim); }
+.engine-status.err { color:#ffb3a8; }
+.bg-read { background:#1f130c; color:var(--lamp-hi); border-bottom:1px solid #5a3f1c; }
+.tube { background:#120a06; box-shadow:inset 0 1px 3px rgba(0,0,0,.9), 0 0 0 1px #6f5121; }
+.tube i { background:linear-gradient(90deg, #c8902c, #ffcf6e); box-shadow:0 0 8px rgba(255,184,77,.7); }
+
+/* clean sheet on aged paper */
+#clean { color:#1d1712; border-radius:2px; background:radial-gradient(ellipse at 50% 40%, #f6edd6 55%, #e6d5ae 100%); box-shadow:0 5px 16px rgba(0,0,0,.65); }
+#clean .msg { color:#6b5a43; font-style:italic; }
+#clean g.verse { fill:#1d1712; color:#1d1712; } /* words do not take the colour of their note */
+#clean g.note.startnote { color:var(--oxblood); fill:var(--oxblood); }
+#clean rect.mhl { fill:rgba(255,184,77,.16); stroke:rgba(190,124,30,.9); }
+#clean rect.mstart { stroke:rgba(138,42,31,.9); }
+#clean rect.mwarn { fill:rgba(255,155,61,.10); stroke:rgba(214,120,30,.9); }
+#clean .lyr-done { fill:#3f6e4b; color:#3f6e4b; }
+#clean .lyr-now { fill:#b32f1e; color:#b32f1e; font-weight:700; }
+
+/* ---- the control drawer of the music box ---- */
+#panel { background:var(--wood); border-top:3px solid transparent; border-image:linear-gradient(90deg, #6f5121, #e8c977 30%, #c39942 70%, #6f5121) 1;
+  box-shadow:0 -6px 14px rgba(0,0,0,.5); }
+.pull span { width:62px; height:9px; margin-top:4px; border-radius:6px; background:linear-gradient(180deg, #f6df9e, #c39942 55%, #7a5823); box-shadow:0 2px 3px rgba(0,0,0,.6); }
+.pull span::before, .pull span::after { content:""; position:absolute; top:-4px; width:8px; height:8px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff1c4, #8c6a2a 75%); }
+.pull span::before { left:-4px; } .pull span::after { right:-4px; }
+.lbl { color:var(--brass-text); font-style:italic; font-size:16px; }
+.hint.voice-hint { font-size:13.5px; font-style:italic; }
+
+/* round elevator buttons */
+.round, .vchip, .vnum, .ctl .step { color:#3b2a12; background:var(--ivory-btn);
+  text-shadow:0 1px 0 rgba(255,255,255,.55); box-shadow:0 3px 5px rgba(0,0,0,.55), inset 0 -1px 2px rgba(0,0,0,.3); transition:background .12s, box-shadow .12s, color .12s; }
+.round:active, .vchip:active, .vnum:active, .ctl .step:active { box-shadow:0 1px 2px rgba(0,0,0,.6), inset 0 2px 4px rgba(0,0,0,.35); }
+/* play: a big button with a knurled brass rim that turns like a crank while the music plays */
+@property --crank { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.round.play {
+  background:radial-gradient(circle at 50% 40%, #fffaf0 0, #ede2c6 38%, #d2bf94 50%, #7d5a24 53%, #ecd08a 58%, #c39942 66%, rgba(0,0,0,0) 68%),
+             repeating-conic-gradient(from var(--crank), #ecd08a 0 6deg, #7a5823 6deg 12deg); }
+body.playing .round.play { color:#5a2f05; animation:crank 2.4s linear infinite; box-shadow:0 0 16px rgba(255,184,77,.55), 0 3px 5px rgba(0,0,0,.55);
+  background:radial-gradient(circle at 50% 40%, #fff6d6 0, #ffd27a 36%, #f0a33a 50%, #7d5a24 53%, #ecd08a 58%, #c39942 66%, rgba(0,0,0,0) 68%),
+             repeating-conic-gradient(from var(--crank), #ecd08a 0 6deg, #7a5823 6deg 12deg); }
+@keyframes crank { to { --crank:360deg; } }
+.round.metro { color:#6b5a43; }
+.round.metro.on { color:#5a2f05; background:var(--lit-btn); }
+.round.metro.tick { box-shadow:0 0 18px 4px rgba(255,184,77,.75), 0 3px 5px rgba(0,0,0,.55); }
+.round.metro.tick.acc { box-shadow:0 0 22px 7px rgba(255,214,120,.95), 0 3px 5px rgba(0,0,0,.55); }
+/* the instrument: an engraved brass nameplate */
+.chip.wide { color:#3b2a12; font-size:18px; font-weight:500; border:1px solid var(--brass-lo); border-radius:5px;
+  background:var(--brass-plate); text-shadow:0 1px 0 rgba(255,240,200,.6); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.2), 0 3px 5px rgba(0,0,0,.5); }
+#btn-allv, #btn-keyreset, #btn-allverses { background:transparent; border:1px solid #8a6a32; color:var(--brass-text); font-size:16px; }
+#btn-allverses::before { background:#4a3a2a; box-shadow:inset 0 1px 2px rgba(0,0,0,.6); }
+#btn-allverses.on { color:var(--lamp-hi); border-color:var(--brass); }
+#btn-allverses.on::before { background:var(--lamp); box-shadow:0 0 8px var(--lamp); }
+/* voices: unlit ivory buttons; a voice that sings lights up in its jewel colour (the colour of its notes on the sheet) */
+.vchip { font-family:var(--engrave); font-weight:700; font-size:21px; color:#8b7a5e; background:radial-gradient(circle at 50% 38%, #e9dfc6 0, #d3c4a0 46%, #b9a67c 58%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%); }
+.vchip.on { color:#fff8ea; text-shadow:0 1px 2px rgba(0,0,0,.55); }
+.vchip.on[data-v="S"] { background:radial-gradient(circle at 50% 34%, #ffb3a4 0, #c8392f 40%, #7e1a14 57%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%); box-shadow:0 0 12px rgba(200,57,47,.55), 0 3px 5px rgba(0,0,0,.55); }
+.vchip.on[data-v="A"] { background:radial-gradient(circle at 50% 34%, #ffe6a8 0, #d69a26 40%, #8a5a0e 57%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%); box-shadow:0 0 12px rgba(214,154,38,.55), 0 3px 5px rgba(0,0,0,.55); }
+.vchip.on[data-v="T"] { background:radial-gradient(circle at 50% 34%, #a9f0d4 0, #2f8f6f 40%, #14513d 57%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%); box-shadow:0 0 12px rgba(47,143,111,.55), 0 3px 5px rgba(0,0,0,.55); }
+.vchip.on[data-v="B"] { background:radial-gradient(circle at 50% 34%, #b5d4ff 0, #3270b8 40%, #17396a 57%, #7d5a24 61%, #ecd08a 66%, #c39942 78%, #6d4f1f 100%); box-shadow:0 0 12px rgba(50,112,184,.55), 0 3px 5px rgba(0,0,0,.55); }
+/* verses: numbered floor buttons */
+.verses .vnum { font-family:var(--engrave); font-weight:700; font-size:18px; }
+.verses .vnum.on { color:#5a2f05; background:var(--lit-btn); box-shadow:0 0 12px rgba(255,184,77,.55), 0 3px 5px rgba(0,0,0,.55); }
+/* speed: a brass lever in a slot; key: small round buttons and an engraved window */
+.ctl .step { font-size:22px; font-weight:600; }
+.ctl input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:4px; background:#140b06; box-shadow:inset 0 1px 3px rgba(0,0,0,.9), 0 1px 0 rgba(255,220,160,.15); }
+.ctl input[type=range]::-moz-range-track { height:8px; border-radius:4px; background:#140b06; box-shadow:inset 0 1px 3px rgba(0,0,0,.9); }
+.ctl input[type=range]::-webkit-slider-thumb { width:26px; height:26px; margin-top:-9px; border-radius:50%; border:none;
+  background:radial-gradient(circle at 38% 32%, #fff0bd, #d2a850 45%, #7a5823 100%); box-shadow:0 2px 4px rgba(0,0,0,.7); }
+.ctl input[type=range]::-moz-range-thumb { width:26px; height:26px; border-radius:50%; border:none; background:radial-gradient(circle at 38% 32%, #fff0bd, #d2a850 45%, #7a5823 100%); box-shadow:0 2px 4px rgba(0,0,0,.7); }
+.val.two { border-radius:5px; background:#140b06; box-shadow:inset 0 1px 4px rgba(0,0,0,.9), 0 0 0 2px #8a6436; color:var(--lamp-hi); font-size:17px; }
+.val.two small { color:#b39a6e; font-size:12.5px; }
+.keyval { font-weight:600; font-size:18px; color:#3b2a12; border-radius:5px; background:var(--ivory); box-shadow:inset 0 2px 4px rgba(0,0,0,.35), 0 0 0 2px #8a6436; }
+
+/* ---- toast, cards, dialogs: parchment with brass ---- */
+.toast { background:#24150d; color:var(--ivory); border:1px solid var(--brass); box-shadow:0 6px 16px rgba(0,0,0,.6); }
+.card { border-radius:6px; color:var(--ink); background:var(--paper); box-shadow:0 0 0 2px #8a6436, 0 6px 14px rgba(0,0,0,.5); }
+.card .hint { color:#6b5a43; }
+.card button { color:var(--ink); background:transparent; border-color:#8a6436; }
+.card button.primary { background:var(--brass-plate); }
+dialog { border-radius:6px; color:var(--ink); background:var(--paper);
+  box-shadow:0 0 0 3px #8a6436, 0 0 0 4px #2a180e, 0 16px 40px rgba(0,0,0,.7); }
+dialog::backdrop { background:rgba(20,10,5,.7); }
+dialog h2 { font-size:23px; font-weight:600; }
+dialog label { color:#5b4a34; font-size:16px; }
+dialog label.inline { color:var(--ink); }
+dialog .hint { color:#6b5a43; }
+dialog button { color:var(--ink); background:transparent; border-color:#8a6436; }
+dialog button.primary { background:var(--brass-plate); }
+dialog button.danger { color:var(--oxblood); border-color:var(--oxblood); }
+dialog button.primary.danger { color:#fbeee6; background:linear-gradient(180deg, #a8402f, #7a2218); border-color:#5a160f; text-shadow:0 1px 1px rgba(0,0,0,.5); }
+dialog input[type=password], dialog input[type=text], dialog select, textarea { color:var(--ink); background:#fbf6e9; border:1px solid #a88c5a; border-radius:5px; }
+dialog input[type=checkbox] { accent-color:#8a6436; }
+#instr-list button.sel { background:var(--brass-plate); font-weight:600; }
+#det-body { font-size:16px; color:#5b4a34; }
+#det-body b { color:var(--ink); }

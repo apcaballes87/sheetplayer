@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14161a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sheet Player">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>Sheet Player</title>
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme-modern.css" id="theme-modern">
+<link rel="stylesheet" href="theme-vintage.css" id="theme-vintage">
+<script>
+// Turn on the saved look (Settings > Look) before the first paint. Modern is the default.
+(function () {
+  var t = 'modern';
+  try { if (JSON.parse(localStorage.getItem('sp.settings') || '{}').theme === 'vintage') t = 'vintage'; } catch (e) { /* use the default */ }
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('theme-modern').media = t === 'modern' ? 'all' : 'not all';
+  document.getElementById('theme-vintage').media = t === 'vintage' ? 'all' : 'not all';
+  document.querySelector('meta[name="theme-color"]').content = t === 'vintage' ? '#24160f' : '#14161a';
+})();
+</script>
+</head>
+<body data-screen="library">
+
+<!-- LIBRARY -->
+<section id="screen-library" class="screen">
+  <header class="bar lib-bar">
+    <div class="plate"><span>Sheet Player</span></div>
+    <button id="btn-settings" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div id="install-card" class="card" hidden>
+      <b id="ic-title"></b>
+      <ol id="ic-steps"></ol>
+      <p id="ic-note" class="hint small"></p>
+      <div class="row wrapbtn">
+        <button id="ic-install" class="chip primary" hidden>Install</button>
+        <button id="ic-copy" class="chip" hidden>Copy link</button>
+        <button id="ic-hide" class="chip">Not now</button>
+      </div>
+    </div>
+    <div class="call">
+      <button id="btn-scan" class="callbtn" aria-describedby="scan-help"><span class="face"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M9 7h17l6 6v20H9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 17h15M13 21h15M13 25h15" stroke="currentColor" stroke-width="1.4"/><circle cx="18" cy="25" r="2.3" fill="currentColor"/><path d="M20.2 25V15.5" stroke="currentColor" stroke-width="1.6"/></svg></span></button>
+      <label for="btn-scan" class="call-label">Scan sheet music</label>
+      <p id="scan-help" class="hint small">Choose photos or a PDF. Reading starts at once.</p>
+    </div>
+    <section class="board" aria-label="Your music">
+      <h2 class="board-head">Your music</h2>
+      <div id="songlist"></div>
+      <p id="empty-hint" class="board-empty">No music yet. Scan a page, add a song from a link, or try the demo hymn.</p>
+    </section>
+    <div class="row wrapbtn lib-more">
+      <button id="btn-paste" class="plaque">Add a song from a link</button>
+      <button id="btn-demo" class="plaque">Try the demo hymn</button>
+    </div>
+  </main>
+</section>
+
+<!-- READING (after you choose pictures) -->
+<section id="screen-scan" class="screen">
+  <header class="bar"><button class="icon back" aria-label="Back to your music">&#8592;</button><h1>Reading the music</h1><span></span></header>
+  <main class="scroll reading">
+    <div class="dial-wrap">
+      <svg id="dial" viewBox="0 0 320 178" aria-hidden="true">
+        <defs>
+          <linearGradient id="dialBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d995"/><stop offset=".5" stop-color="#c79c45"/><stop offset="1" stop-color="#7a5823"/></linearGradient>
+          <radialGradient id="dialFace" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#f4ead0"/><stop offset="1" stop-color="#d8c69c"/></radialGradient>
+        </defs>
+        <path class="dial-rim" d="M14 166 A146 146 0 0 1 306 166 Z" fill="url(#dialBrass)"/>
+        <path class="dial-face" d="M26 166 A134 134 0 0 1 294 166 Z" fill="url(#dialFace)"/>
+        <g id="dial-ticks"></g>
+        <g id="needle" transform="rotate(-78 160 166)"><path class="needle-hand" d="M160 166 L157 70 L160 52 L163 70 Z" fill="#2a1b12"/><circle class="needle-hub" cx="160" cy="166" r="11" fill="url(#dialBrass)" stroke="#5c421b" stroke-width="1.5"/></g>
+      </svg>
+      <p id="dial-text" class="dial-text" aria-live="polite">Opening your pictures</p>
+      <p id="dial-sub" class="hint">Each page takes about 16 seconds.</p>
+    </div>
+    <div id="floors" class="floors" aria-label="Pages"></div>
+    <p id="scan-status" class="hint" aria-live="polite"></p>
+    <div class="row wrapbtn center">
+      <button id="btn-cancel-scan" class="plaque">Stop reading</button>
+      <button id="btn-repick" class="plaque" hidden>Choose other pictures</button>
+    </div>
+  </main>
+</section>
+<input id="in-pick" type="file" accept="image/*,application/pdf" multiple hidden>
+
+<!-- PLAYER -->
+<section id="screen-player" class="screen">
+  <header class="bar">
+    <button class="icon back" aria-label="Back">&#8592;</button>
+    <h1 id="song-title">Music</h1>
+    <div class="grp">
+      <button id="btn-view" class="chip small" aria-label="Show the photo">Photo</button>
+      <button id="btn-zoom-out" class="icon" aria-label="Smaller">A&minus;</button>
+      <button id="btn-zoom-in" class="icon" aria-label="Larger">A+</button>
+      <button id="btn-details" class="icon" aria-label="Details">&#8942;</button>
+    </div>
+  </header>
+  <div id="bg-read" class="bg-read" hidden>
+    <span id="bg-read-text">Reading page 2 of 3</span>
+    <span class="tube" aria-hidden="true"><i id="bg-read-bar"></i></span>
+    <button id="bg-read-stop" class="icon small" aria-label="Stop reading the other pages">&#10005;</button>
+  </div>
+  <div id="sheet" class="sheet" data-view="clean"><div id="clean"></div><div id="pages"></div></div>
+  <div id="engine-status" class="engine-status">Loading sounds...</div>
+  <footer id="panel">
+    <button id="btn-fold" class="pull" aria-expanded="true" aria-controls="panel" aria-label="Show fewer controls"><span></span></button>
+    <div class="row main">
+      <button id="btn-restart" class="round" aria-label="Back to start">&#9198;</button>
+      <button id="btn-play" class="round play" aria-label="Play">&#9654;</button>
+      <button id="btn-metro" class="round metro" aria-label="Metronome" aria-pressed="false" title="Metronome"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 3h5l4.5 18H5z"/><path d="M12 17.5l5-10"/><path d="M8 13.5h8"/></svg></button>
+      <button id="btn-instr" class="chip wide"><span id="instr-name">Church Organ</span> &#9662;</button>
+    </div>
+    <div class="row voices">
+      <span class="lbl">Voices</span>
+      <button class="vchip on" data-v="S">S</button>
+      <button class="vchip on" data-v="A">A</button>
+      <button class="vchip on" data-v="T">T</button>
+      <button class="vchip on" data-v="B">B</button>
+      <button id="btn-allv" class="chip small">All</button>
+    </div>
+    <div class="hint small voice-hint">Tap = on or off. Hold = only this voice.</div>
+    <div class="row ctl" id="lyr-row" hidden>
+      <span class="lbl">Verse</span>
+      <div id="verse-chips" class="verses"></div>
+      <button id="btn-allverses" class="chip small" aria-pressed="false" title="Sing all verses, one after the other">All verses</button>
+    </div>
+    <div class="row ctl">
+      <span class="lbl">Speed</span>
+      <button class="step" data-speed="-5">&minus;</button>
+      <input id="speed" type="range" min="40" max="150" step="5" value="100">
+      <button class="step" data-speed="5">+</button>
+      <span id="speed-val" class="val two"><span id="bpm-val">&#9833;&thinsp;=&thinsp;72</span><small id="pct-val">100%</small></span>
+    </div>
+    <div class="row ctl">
+      <span class="lbl">Key</span>
+      <button class="step" data-key="-1">&minus;</button>
+      <span id="key-val" class="keyval">C major</span>
+      <button class="step" data-key="1">+</button>
+      <button id="btn-keyreset" class="chip small">Reset</button>
+    </div>
+  </footer>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- DIALOGS -->
+<dialog id="dlg-settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Look
+      <select id="set-theme">
+        <option value="modern">Modern</option>
+        <option value="vintage">Vintage music box</option>
+      </select>
+    </label>
+    <label>Music reader
+      <select id="set-reader">
+        <option value="homr">Sheet Player reader (free, recommended)</option>
+        <option value="gemini">Gemini AI (needs your own key)</option>
+      </select>
+    </label>
+    <div id="gemini-settings">
+    <label>Gemini API key
+      <input id="set-key" type="password" autocomplete="off" placeholder="Paste your key here">
+    </label>
+    <label class="inline"><input id="set-showkey" type="checkbox"> Show key</label>
+    <label>AI model
+      <select id="set-model"></select>
+    </label>
+    <p class="hint small">The key stays on this phone. It is sent only to Google to read your music. Get a key at aistudio.google.com.</p>
+    </div>
+    <p class="hint small" id="reader-note">The Sheet Player reader is free. It sends your picture to the Sheet Player server to read the notes, and it keeps nothing.</p>
+    <label>Church sound (echo)
+      <select id="set-reverb"></select>
+    </label>
+    <label class="inline"><input id="set-tap" type="checkbox"> Tap on the music starts playing</label>
+    <label class="inline"><input id="set-warn" type="checkbox"> Show scan warnings on the music (orange boxes)</label>
+    <label class="inline"><input id="set-awake" type="checkbox"> Keep the screen on while playing</label>
+    <p class="hint small">Sounds: GeneralUser GS sound bank (S. Christian Collins). Player: SpessaSynth (Apache-2.0). Notation: Verovio (LGPL). Music reader: homr (AGPL). Fonts: Atkinson Hyperlegible Next, EB Garamond and Cinzel (SIL Open Font License).</p>
+    <button type="button" id="set-howinstall" class="chip small" hidden>How to put the app on the Home Screen</button>
+    <p class="hint small" id="set-version"></p>
+    <div class="actions"><button value="ok" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-instr">
+  <form method="dialog">
+    <h2>Instrument</h2>
+    <div id="instr-list"></div>
+    <label class="inline"><input id="set-pervoice" type="checkbox"> A different instrument for each voice</label>
+    <div id="pervoice" hidden></div>
+    <div class="actions"><button value="ok" class="primary">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-details">
+  <form method="dialog">
+    <h2 id="det-title">Details</h2>
+    <div id="det-body"></div>
+    <div class="actions wrap">
+      <button type="button" id="det-rename">Rename</button>
+      <button type="button" id="det-send">Send this song</button>
+      <button type="button" id="det-copy">Copy AI data</button>
+      <button type="button" id="det-delete" class="danger">Delete</button>
+      <button value="ok" class="primary">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-ask">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <input id="ask-input" type="text" hidden>
+    <div class="actions"><button id="ask-ok" value="ok" class="primary" style="order:2">OK</button><button value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-import">
+  <form method="dialog">
+    <h2 id="imp-title">Add this song?</h2>
+    <p id="imp-text"></p>
+    <p id="imp-note" class="hint small" hidden></p>
+    <div class="actions wrap">
+      <button value="cancel">Cancel</button>
+      <button type="button" id="imp-copy" hidden>Copy link</button>
+      <button value="ok" id="imp-ok" class="primary">Add song</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-paste">
+  <form method="dialog">
+    <h2>Add a song from a link</h2>
+    <p class="hint">Someone sent you a Sheet Player link. Copy it in the message, then paste it here.</p>
+    <textarea id="paste-box" rows="4" placeholder="Paste the link here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p id="paste-err" class="hint small err" hidden></p>
+    <div class="actions wrap">
+      <button value="cancel">Cancel</button>
+      <button type="button" id="paste-btn">Paste</button>
+      <button type="button" id="paste-ok" class="primary">Add song</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

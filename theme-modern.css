@@ -1,0 +1,168 @@
+/* Sheet Player - modern look (the default).
+   Dark graphite frame (#14161a, the same colour as the Android status bar, and dark so the white iPhone status bar
+   text stays readable). The sheet is white paper on a darker desk.
+   Colour has two jobs only:
+   - the four voices: S red, A amber, T green, B blue. The buttons and the notes on the sheet use the same colour.
+   - highlighter yellow marks what happens now: the measure that plays, the page that is read, the metronome beat.
+   The play button is the one bold object: a solid white disc.
+   Font: Atkinson Hyperlegible Next (SIL OFL), made by the Braille Institute for readers with low vision.
+   Layout is in style.css. This file only gives the look. */
+@font-face { font-family:"Atkinson Hyperlegible Next"; src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"Atkinson Hyperlegible Next"; src:url(fonts/atkinson-hyperlegible-next-latin-600-normal.woff2) format("woff2"); font-weight:500 600; font-display:swap; }
+@font-face { font-family:"Atkinson Hyperlegible Next"; src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format("woff2"); font-weight:700 900; font-display:swap; }
+
+:root {
+  --bg:#14161a; --desk:#0d0f12; --surface:#1c1f25; --raised:#2a2e36; --press:#363b45; --line:#2b2f37; --line-2:#3e434d;
+  --text:#f2f3f5; --dim:#a3a9b3; --red:#ff7a70;
+  --now:#ffd84d; --now-ink:#7a5b00; /* highlighter yellow, and the same yellow made dark enough to read on white paper */
+  --paper:#ffffff; --ink:#1a1c20;
+  --cS:#d0313d; --cA:#b86e00; --cT:#12805a; --cB:#2563d0;
+  --sans:"Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html, body { background:var(--bg); color:var(--text); font:17px/1.45 var(--sans); }
+body { font-variant-numeric:lining-nums; }
+button { color:var(--text); background:var(--raised); border:1px solid transparent; border-radius:12px; }
+button:active { background:var(--press); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--now); outline-offset:2px; }
+button.primary { background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
+button.primary:active { background:#d5d8de; }
+button.danger { color:var(--red); }
+.hint { color:var(--dim); }
+.err { color:var(--red); }
+
+/* ---- top bar ---- */
+.bar { background:var(--bg); border-bottom:1px solid var(--line); }
+.bar h1 { font-size:19px; font-weight:700; }
+button.icon { background:transparent; border-color:transparent; font-size:22px; color:var(--text); }
+button.icon:active { background:var(--raised); }
+#btn-view { font-size:15px; font-weight:600; background:transparent; border:1px solid var(--line-2); color:var(--text); }
+
+/* ---- library ---- */
+.lib-bar { border-bottom-color:transparent; }
+.plate { justify-content:flex-start; padding-left:10px; }
+.plate span { font-size:23px; font-weight:700; letter-spacing:-.01em; }
+/* scan: a camera shutter button */
+.call { padding:26px 0 6px; }
+.callbtn { width:118px; height:118px; background:transparent; border:3px solid var(--text); }
+.callbtn:active { background:transparent; }
+.callbtn .face { width:96px; height:96px; color:var(--bg); background:var(--text); transition:transform .12s; }
+.callbtn:active .face { transform:scale(.92); }
+.call-label { font-size:21px; font-weight:700; margin-top:10px; }
+/* the songs: a plain list */
+.board { margin:10px 0 0; }
+.board-head { margin:0 2px 2px; font-size:15px; font-weight:600; color:var(--dim); }
+#songlist { border-top:1px solid var(--line); }
+#songlist:empty { border-top:none; }
+.song { border-bottom:1px solid var(--line); }
+.song-open { color:var(--text); padding:12px 2px 11px; }
+.song-open:active { background:transparent; opacity:.65; }
+.song-open b { font-size:18px; font-weight:700; }
+.song-open span { font-size:14.5px; color:var(--dim); }
+.song-open.busy span { color:var(--now); }
+.song-open.busy span::before { content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:var(--now); vertical-align:1px; animation:blink 1.2s ease-in-out infinite; }
+.song-del { font-size:15px; color:var(--dim); background:transparent; }
+.song-del:active { color:var(--text); background:var(--raised); }
+.board-empty { margin:8px 2px 10px; color:var(--dim); }
+.plaque { padding:10px 18px; border-radius:22px; background:transparent; border:1px solid var(--line-2); font-size:16px; font-weight:600; }
+.plaque:active { background:var(--raised); }
+
+/* ---- reading: a flat gauge; the yellow needle moves over 16 seconds for each page ---- */
+#dial .dial-rim { fill:var(--raised); }
+#dial .dial-face { fill:var(--surface); }
+#dial-ticks line { stroke:#7d848f; }
+.dial-num { font-family:var(--sans); font-weight:700; font-size:16px; fill:var(--text); }
+#dial .needle-hand { fill:var(--now); }
+#dial .needle-hub { fill:var(--text); stroke:none; }
+.dial-text { margin:14px 0 2px; font-size:23px; font-weight:700; }
+.floor { font-weight:700; font-size:16px; color:var(--dim); box-shadow:inset 0 0 0 2px var(--line-2); }
+.floor[data-state="now"] { color:var(--ink); background:var(--now); box-shadow:none; animation:blink 1.2s ease-in-out infinite; }
+.floor[data-state="done"] { color:var(--ink); background:var(--text); box-shadow:none; }
+.floor[data-state="fail"] { color:#fff; background:#c93a33; box-shadow:none; }
+
+/* ---- player: white paper on a dark desk ---- */
+.sheet { background:var(--desk); }
+.page { border-radius:3px; box-shadow:0 2px 12px rgba(0,0,0,.55); }
+.mk-now { background:rgba(255,214,0,.28); border:2px solid rgba(222,176,0,.95); }
+.mk-start { border:2px dashed var(--now-ink); }
+.mk-start::before { color:var(--now-ink); }
+.warnbox { border:2px dotted rgba(214,120,30,.9); background:rgba(255,155,61,.08); }
+.mk-lyr { background:rgba(255,214,0,.3); border:2px solid rgba(222,176,0,.95); }
+.engine-status { background:var(--bg); color:var(--dim); }
+.engine-status.err { color:var(--red); }
+.bg-read { background:var(--surface); color:var(--text); border-bottom:1px solid var(--line); }
+.tube { height:6px; border-radius:3px; background:var(--raised); }
+.tube i { border-radius:3px; background:var(--now); }
+
+#clean { color:var(--ink); border-radius:3px; background:var(--paper); box-shadow:0 2px 12px rgba(0,0,0,.55); }
+#clean .msg { color:#5d6470; }
+#clean g.verse { fill:var(--ink); color:var(--ink); } /* words do not take the colour of their note */
+#clean g.note.startnote { color:var(--now-ink); fill:var(--now-ink); }
+#clean rect.mhl { fill:rgba(255,214,0,.24); stroke:rgba(214,168,0,.95); }
+#clean rect.mstart { stroke:var(--now-ink); }
+#clean rect.mwarn { fill:rgba(255,155,61,.10); stroke:rgba(214,120,30,.9); }
+#clean .lyr-done { fill:#8b919a; color:#8b919a; }
+#clean .lyr-now { fill:var(--now-ink); color:var(--now-ink); font-weight:700; }
+
+/* ---- the control panel: a sheet that slides up from the bottom ---- */
+#panel { background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0; box-shadow:0 -10px 24px rgba(0,0,0,.35); }
+.pull span { width:40px; height:5px; margin-top:7px; border-radius:3px; background:var(--line-2); }
+.pull:active { background:transparent; }
+.pull:active span { background:var(--dim); }
+.lbl { color:var(--dim); font-size:15px; }
+.hint.voice-hint { font-size:13.5px; }
+.round, .vchip, .vnum, .ctl .step { color:var(--text); background:var(--raised); transition:background .12s, box-shadow .12s, color .12s; }
+.round:active, .vnum:active, .ctl .step:active { background:var(--press); }
+.round.play { color:var(--bg); background:var(--text); }
+.round.play:active { background:#d5d8de; }
+body.playing .round.play { box-shadow:0 0 0 3px var(--surface), 0 0 0 6px var(--now); }
+.round.metro { color:var(--dim); }
+.round.metro.on { color:var(--ink); background:var(--now); }
+.round.metro.tick { box-shadow:0 0 0 4px rgba(255,216,77,.35); }
+.round.metro.tick.acc { box-shadow:0 0 0 7px rgba(255,216,77,.6); }
+.chip.wide { font-size:16px; font-weight:600; padding:10px 16px; }
+#btn-allv, #btn-keyreset, #btn-allverses { background:transparent; border:1px solid var(--line-2); color:var(--text); font-size:15px; font-weight:600; }
+#btn-allverses::before { background:var(--line-2); }
+#btn-allverses.on { border-color:var(--now); }
+#btn-allverses.on::before { background:var(--now); }
+/* voices: an off voice is a ring in its colour; an on voice is a full disc in its colour */
+.vchip { font-weight:700; font-size:20px; color:var(--dim); background:transparent; }
+.vchip[data-v="S"] { box-shadow:inset 0 0 0 2px rgba(208,49,61,.75); }
+.vchip[data-v="A"] { box-shadow:inset 0 0 0 2px rgba(184,110,0,.85); }
+.vchip[data-v="T"] { box-shadow:inset 0 0 0 2px rgba(18,128,90,.85); }
+.vchip[data-v="B"] { box-shadow:inset 0 0 0 2px rgba(37,99,208,.85); }
+.vchip.on { color:#fff; box-shadow:none; }
+.vchip.on[data-v="S"] { background:var(--cS); } .vchip.on[data-v="A"] { background:var(--cA); }
+.vchip.on[data-v="T"] { background:var(--cT); } .vchip.on[data-v="B"] { background:var(--cB); }
+.verses .vnum { font-weight:700; font-size:17px; }
+.verses .vnum.on { color:var(--ink); background:var(--now); }
+.ctl .step { font-size:22px; font-weight:700; }
+.ctl input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:var(--line-2); }
+.ctl input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:var(--line-2); }
+.ctl input[type=range]::-webkit-slider-thumb { width:24px; height:24px; margin-top:-10px; border-radius:50%; border:none; background:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.6); }
+.ctl input[type=range]::-moz-range-thumb { width:24px; height:24px; border-radius:50%; border:none; background:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.6); }
+.val.two { color:var(--text); font-size:16px; font-weight:700; }
+.val.two small { color:var(--dim); font-size:12.5px; font-weight:400; }
+.keyval { font-weight:700; font-size:17px; color:var(--text); }
+
+/* ---- toast, cards, dialogs ---- */
+.toast { background:var(--text); color:var(--bg); font-weight:600; box-shadow:0 8px 20px rgba(0,0,0,.5); }
+.card { border-radius:14px; color:var(--text); background:var(--surface); border:1px solid var(--line); }
+.card .hint { color:var(--dim); }
+.card button { background:transparent; border-color:var(--line-2); }
+.card button.primary { color:var(--bg); background:var(--text); }
+dialog { border-radius:16px; color:var(--text); background:var(--surface); border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.6); }
+dialog::backdrop { background:rgba(5,6,8,.66); }
+dialog h2 { font-size:21px; font-weight:700; }
+dialog label { color:var(--dim); font-size:15px; }
+dialog label.inline { color:var(--text); font-size:16px; }
+dialog .hint { color:var(--dim); }
+dialog button { background:transparent; border-color:var(--line-2); }
+dialog button.primary { color:var(--bg); background:var(--text); border-color:var(--text); }
+dialog button.danger { color:var(--red); border-color:rgba(255,122,112,.55); }
+dialog button.primary.danger { color:#fff; background:#c93a33; border-color:#c93a33; }
+dialog input[type=password], dialog input[type=text], dialog select, textarea { color:var(--text); background:var(--bg); border:1px solid var(--line-2); border-radius:10px; }
+dialog input[type=checkbox] { accent-color:var(--text); }
+#instr-list button { background:var(--raised); border-color:transparent; }
+#instr-list button.sel { color:var(--bg); background:var(--text); font-weight:700; }
+#det-body { font-size:16px; color:var(--dim); }
+#det-body b { color:var(--text); }
